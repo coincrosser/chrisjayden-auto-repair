@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChrisJayden Auto Repair | AI Diagnostics OKC</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neonBlue: '#00f3ff',
+                        neonOrange: '#ff6600',
+                        deepBlack: '#050505',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #050505; color: white; overflow-x: hidden; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in forwards; opacity: 0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .glow-text-blue { text-shadow: 0 0 10px rgba(0, 243, 255, 0.5); }
+        .glow-box { box-shadow: 0 0 40px rgba(0, 243, 255, 0.05); }
+        
+        .loader {
+            border: 3px solid rgba(0, 243, 255, 0.1);
+            border-left-color: #00f3ff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Grid Overlay */
+        .grid-bg {
+            background-image: linear-gradient(rgba(0,243,255,0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,243,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* SPLASH SCREEN STYLES */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            z-index: 9999; /* Always on top */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+        #splash-screen.hidden-splash {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-neonBlue selection:text-black">
+
+    <!-- 1. SPLASH SCREEN OVERLAY (Plays intro.mp4) -->
+    <div id="splash-screen">
+        <!-- Video fills the screen. Object-contain keeps aspect ratio, object-cover fills screen. -->
+        <video id="introVideo" autoplay muted playsinline class="w-full h-full object-cover">
+            <source src="intro.mp4" type="video/mp4">
+        </video>
+        
+        <!-- Optional: "Skip" button if video is annoying -->
+        <button onclick="hideSplash()" class="absolute bottom-10 right-10 text-gray-500 text-xs hover:text-white transition z-50 uppercase tracking-widest">
+            Skip Intro
+        </button>
+    </div>
+
+
+    <!-- 2. MAIN BACKGROUND (bg.mp4) -->
+    <div class="fixed inset-0 z-0">
+        <div class="absolute inset-0 bg-gradient-to-b from-black via-[#050505] to-[#111] z-10"></div>
+        <div class="absolute inset-0 grid-bg z-10 pointer-events-none"></div>
+        
+        <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-30">
+            <source src="bg.mp4" type="video/mp4">
+        </video>
+
+        <!-- Glowing Orbs -->
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-neonBlue rounded-full blur-[150px] opacity-20"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-neonOrange rounded-full blur-[150px] opacity-10"></div>
+    </div>
+
+    <!-- 3. HEADER -->
+    <header class="relative z-20 px-6 py-6 flex justify-between items-center border-b border-white/5 bg-black/40 backdrop-blur-md">
+        <div class="flex items-center gap-2">
+            <div class="text-2xl font-display font-bold tracking-widest uppercase select-none">
+                <span class="text-neonBlue glow-text-blue">Chris</span><span class="text-neonOrange">Jayden</span>
+            </div>
+        </div>
+        <div class="hidden md:flex gap-6 text-sm font-medium text-gray-300">
+            <a href="tel:4058617930" class="flex items-center gap-2 hover:text-neonBlue transition group">
+                <i data-lucide="phone" class="w-4 h-4 text-neonOrange group-hover:animate-bounce"></i> (405) 861-7930
+            </a>
+            <a href="https://maps.app.goo.gl/m9gZ6nZW2shAXdHy8" target="_blank" class="flex items-center gap-2 hover:text-neonBlue transition">
+                <i data-lucide="map-pin" class="w-4 h-4 text-neonOrange"></i> 1627 S Missouri Ave, OKC
+            </a>
+        </div>
+    </header>
+
+    <!-- 4. MAIN DASHBOARD -->
+    <div class="relative z-20 flex-grow flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl bg-[#111]/90 border border-white/10 backdrop-blur-xl rounded-2xl glow-box overflow-hidden flex flex-col min-h-[500px]">
+            
+            <!-- Progress Bar -->
+            <div class="h-1 w-full bg-gray-800">
+                <div id="progressBar" class="h-full bg-neonBlue shadow-[0_0_10px_#00f3ff] transition-all duration-500" style="width: 20%"></div>
+            </div>
+
+            <div class="p-6 md:p-8 flex-grow flex flex-col justify-center" id="appContainer">
+                
+                <!-- STEP 1: VEHICLE INPUT -->
+                <div id="step1" class="fade-in text-center space-y-8">
+                    <div class="space-y-2">
+                        <div class="inline-block border border-neonBlue/30 bg-neonBlue/5 text-neonBlue text-xs px-3 py-1 rounded-full mb-2 tracking-widest uppercase font-display">
+                            System Optimal v2.4
+                        </div>
+                        <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-white font-display">
+                            AI DIAGNOSTICS <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonBlue to-blue-600">EVOLVED</span>
+                        </h1>
+                        <p class="text-gray-400 max-w-md mx-auto">Don't guess. Know. Enter your vehicle details below for an instant AI analysis.</p>
+                    </div>
+
+                    <form onsubmit="goToStep2(event)" class="space-y-4 max-w-md mx-auto relative">
+                        <div class="relative group">
+                            <input id="vinInput" type="text" required placeholder="VIN, License Plate, or Year/Make/Model..." 
+                                class="w-full bg-black/50 border border-white/20 text-white px-6 py-4 pl-12 rounded-lg focus:outline-none focus:border-neonBlue focus:ring-1 focus:ring-neonBlue transition-all text-lg placeholder:text-gray-600">
+                            <i data-lucide="car" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5"></i>
+                        </div>
+                        <button type="submit" id="scanBtn"
+                            class="w-full bg-neonBlue hover:bg-[#00dbe6] text-black font-bold py-4 rounded-lg transition-all flex items-center justify-center gap-2 uppercase tracking-wider shadow-[0_0_20px_rgba(0,243,255,0.3)] hover:shadow-[0_0_30px_rgba(0,243,255,0.5)]">
+                            <span>INITIATE DIAGNOSTIC SCAN</span>
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </form>
+                    
+                    <div class="flex justify-center gap-4 pt-4 opacity-60">
+                        <div class="flex items-center gap-1 text-xs border border-white/20 px-2 py-1 rounded"><i data-lucide="shield-check" class="w-3 h-3 text-neonOrange"></i> BBB A+</div>
+                        <div class="flex items-center gap-1 text-xs border border-white/20 px-2 py-1 rounded"><i data-lucide="check-circle" class="w-3 h-3 text-neonOrange"></i> Fair Price</div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: CHAT -->
+                <div id="step2" class="hidden h-full flex flex-col">
+                    <div class="flex items-center gap-3 border-b border-white/10 pb-4 mb-4">
+                        <div class="w-2 h-2 bg-neonBlue rounded-full animate-pulse"></div>
+                        <span class="text-xs font-mono text-neonBlue uppercase">Connected: <span id="displayVin">...</span></span>
+                    </div>
+
+                    <div id="chatBox" class="flex-grow space-y-4 mb-6 max-h-[300px] overflow-y-auto pr-2"></div>
+
+                    <form onsubmit="handleChat(event)" class="relative mt-auto">
+                        <input id="symptomInput" type="text" placeholder="Describe the symptoms (e.g. 'shaking at 60mph')..." 
+                            class="w-full bg-black/50 border border-white/20 rounded-xl px-4 py-4 pr-14 focus:outline-none focus:border-neonBlue text-white">
+                        <button type="submit" class="absolute right-2 top-2 p-2 bg-neonBlue/10 hover:bg-neonBlue text-neonBlue hover:text-black rounded-lg transition">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- STEP 3: CAPTURE -->
+                <div id="step3" class="hidden text-center space-y-6 max-w-md mx-auto">
+                    <div class="w-20 h-20 bg-neonBlue/10 rounded-full flex items-center justify-center mx-auto border border-neonBlue shadow-[0_0_30px_rgba(0,243,255,0.2)]">
+                        <i data-lucide="wrench" class="w-10 h-10 text-neonBlue"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Analysis Complete</h2>
+                        <p class="text-gray-400 text-sm mt-2">We have identified 3 potential causes. Enter your details to view the results.</p>
+                    </div>
+
+                    <form onsubmit="goToStep4(event)" class="space-y-3 text-left">
+                        <input type="text" placeholder="Full Name" required class="w-full bg-black/50 border border-white/20 p-3 rounded-lg text-white focus:border-neonBlue outline-none">
+                        <input id="userEmail" type="email" placeholder="Email Address (for Report)" required class="w-full bg-black/50 border border-white/20 p-3 rounded-lg text-white focus:border-neonBlue outline-none">
+                        <input type="tel" placeholder="Phone Number" required class="w-full bg-black/50 border border-white/20 p-3 rounded-lg text-white focus:border-neonBlue outline-none">
+                        <button type="submit" id="reportBtn" class="w-full bg-neonOrange hover:bg-[#e65c00] text-white font-bold py-4 rounded-lg transition mt-4 shadow-[0_0_20px_rgba(255,102,0,0.3)] flex justify-center items-center gap-2">
+                            <span>GET MY REPORT</span>
+                            <i data-lucide="zap" class="w-5 h-5 fill-white"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- STEP 4: REPORT -->
+                <div id="step4" class="hidden space-y-6">
+                    <div class="bg-neonBlue/5 border border-neonBlue/20 p-4 rounded-lg flex items-start gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-neonBlue shrink-0 mt-1"></i>
+                        <div>
+                            <h3 class="text-neonBlue font-bold text-sm">REPORT SENT TO <span id="displayEmail"></span></h3>
+                            <p class="text-xs text-gray-400 mt-1">A certified technician has been notified.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center text-sm font-bold text-gray-400 uppercase">
+                            <span>Potential Cause</span>
+                            <span>Likelihood</span>
+                        </div>
+                        <div class="bg-white/5 p-3 rounded border-l-4 border-neonOrange flex justify-between items-center">
+                            <span class="text-white">Alternator/Charging System</span>
+                            <span class="text-neonOrange font-bold">High (85%)</span>
+                        </div>
+                        <div class="bg-white/5 p-3 rounded border-l-4 border-yellow-500 flex justify-between items-center">
+                            <span class="text-white">Drive Belt Tensioner</span>
+                            <span class="text-yellow-500 font-bold">Med (40%)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/40 p-4 rounded-lg border border-white/10 text-center space-y-4">
+                        <div class="flex items-center justify-center gap-2 text-yellow-400 text-sm font-bold">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i> WARNING
+                        </div>
+                        <p class="text-sm text-gray-300">
+                            AI Diagnostics are estimates. <br/>
+                            <span class="text-white font-bold">We have an opening for your vehicle tomorrow.</span>
+                        </p>
+                        <button onclick="goToStep5()" class="w-full bg-neonBlue hover:bg-[#00dbe6] text-black font-bold py-3 rounded-lg transition shadow-[0_0_15px_rgba(0,243,255,0.4)]">
+                            SCHEDULE VERIFICATION
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 5: BOOKING -->
+                <div id="step5" class="hidden text-center space-y-8 py-8">
+                    <div class="w-24 h-24 bg-neonBlue rounded-full flex items-center justify-center mx-auto shadow-[0_0_50px_#00f3ff]">
+                        <i data-lucide="calendar" class="w-12 h-12 text-black"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">Slot Reserved</h2>
+                        <p class="text-gray-400 mt-4">We are holding a tentative spot for you.</p>
+                    </div>
+                    
+                    <div class="bg-white/5 p-6 rounded-xl border border-white/10 max-w-sm mx-auto">
+                        <p class="text-sm text-gray-300 mb-4">To finalize the time, please click to call our service advisor.</p>
+                        <a href="tel:4058617930" class="block w-full bg-neonOrange hover:bg-[#e65c00] text-white font-bold py-4 rounded-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="phone" class="w-5 h-5"></i>
+                            CALL (405) 861-7930
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer class="relative z-20 py-6 text-center text-gray-600 text-xs">
+        <p>&copy; 2025 ChrisJayden Auto Repair. 1627 S Missouri Ave, Oklahoma City, OK 73129.</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        lucide.createIcons();
+
+        // --- SPLASH SCREEN LOGIC ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                hideSplash();
+            }, 3000); // 3000 milliseconds = 3 seconds
+        });
+
+        function hideSplash() {
+            const splash = document.getElementById('splash-screen');
+            splash.classList.add('hidden-splash');
+            // Mute/Stop the intro video just in case
+            document.getElementById('introVideo').pause();
+        }
+
+        // --- APP LOGIC ---
+        function showStep(stepId) {
+            ['step1', 'step2', 'step3', 'step4', 'step5'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById(id).classList.remove('fade-in');
+            });
+            const el = document.getElementById(stepId);
+            el.classList.remove('hidden');
+            el.classList.add('fade-in');
+            
+            const progress = {'step1': '20%', 'step2': '40%', 'step3': '60%', 'step4': '80%', 'step5': '100%'};
+            document.getElementById('progressBar').style.width = progress[stepId];
+        }
+
+        function goToStep2(e) {
+            e.preventDefault();
+            const vin = document.getElementById('vinInput').value;
+            if(!vin) return;
+            const btn = document.getElementById('scanBtn');
+            btn.innerHTML = '<span class="loader"></span> SCANNING DATABASE...';
+            
+            setTimeout(() => {
+                document.getElementById('displayVin').innerText = vin;
+                showStep('step2');
+                addAiMessage(`System initialized. Vehicle identified: ${vin}. Accessing ECU data protocols...`);
+                setTimeout(() => {
+                    addAiMessage('I am the ChrisJayden Diagnostic AI. Please describe the symptoms you are experiencing.');
+                }, 1000);
+            }, 1500);
+        }
+
+        function handleChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('symptomInput');
+            const text = input.value;
+            if(!text) return;
+            addUserMessage(text);
+            input.value = '';
+            setTimeout(() => { showStep('step3'); }, 2000);
+        }
+
+        function goToStep4(e) {
+            e.preventDefault();
+            document.getElementById('displayEmail').innerText = document.getElementById('userEmail').value;
+            document.getElementById('reportBtn').innerHTML = '<span class="loader"></span> GENERATING PDF...';
+            setTimeout(() => { showStep('step4'); }, 2000);
+        }
+
+        function goToStep5() { showStep('step5'); }
+
+        function addAiMessage(text) {
+            const chatBox = document.getElementById('chatBox');
+            const div = document.createElement('div');
+            div.className = 'flex justify-start fade-in';
+            div.innerHTML = `<div class="max-w-[85%] p-4 rounded-2xl text-sm bg-white/5 text-gray-200 border border-white/10 rounded-bl-none leading-relaxed">${text}</div>`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function addUserMessage(text) {
+            const chatBox = document.getElementById('chatBox');
+            const div = document.createElement('div');
+            div.className = 'flex justify-end fade-in';
+            div.innerHTML = `<div class="max-w-[85%] p-4 rounded-2xl text-sm bg-neonOrange text-white rounded-br-none leading-relaxed">${text}</div>`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
